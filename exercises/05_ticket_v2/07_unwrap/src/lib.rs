@@ -2,7 +2,20 @@
 //   When the description is invalid, instead, it should use a default description:
 //   "Description not provided".
 fn easy_ticket(title: String, description: String, status: Status) -> Ticket {
-    todo!()
+    Ticket::new(title.clone(), description, status.clone())
+            .map_or_else(
+                |msg| {
+                    if msg.starts_with("Description") {
+                        Ticket::new(title, "Description not provided".into(), status)
+                    } else {
+                        panic!("{msg}");
+                    }
+                },
+                |ticket| {
+                    Ok(ticket)
+                },
+            )
+            .unwrap()
 }
 
 #[derive(Debug, PartialEq, Clone)]
