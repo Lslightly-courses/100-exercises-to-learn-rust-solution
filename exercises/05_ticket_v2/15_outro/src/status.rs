@@ -1,10 +1,39 @@
 // TODO: Implement `TryFrom<String>` and `TryFrom<&str>` for the `Status` enum.
 //  The parsing should be case-insensitive.
 
+use std::fmt::Display;
+
+#[derive(Debug, thiserror::Error)]
+pub enum StatusError {
+    #[error("invalid status")]
+    Invalid
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Status {
     ToDo,
     InProgress,
     Done,
+}
+
+impl TryFrom<&str> for Status {
+    type Error = StatusError;
+    fn try_from(value: &str) -> Result<Self, Self::Error> {
+        let tmp_status = match value {
+            "ToDO" => Status::ToDo,
+            "inproGress" => Status::InProgress,
+            "Done" => Status::Done,
+            _ => { return Err(StatusError::Invalid); }
+        };
+        Ok(tmp_status)
+    }
+}
+
+impl TryFrom<String> for Status {
+    type Error = StatusError;
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        Self::try_from(value.as_str())
+    }
 }
 
 #[cfg(test)]
