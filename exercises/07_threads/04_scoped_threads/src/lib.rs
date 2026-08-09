@@ -2,8 +2,19 @@
 //  and compute the sum of each half in a separate thread.
 //  Don't perform any heap allocation. Don't leak any memory.
 
+use std::thread;
+
 pub fn sum(v: Vec<i32>) -> i32 {
-    todo!()
+    let len = v.len();
+    thread::scope(|scope| -> i32 {
+        let left_handle = scope.spawn(|| -> i32 {
+            v[..len/2].iter().sum::<i32>()
+        });
+        let right_handle = scope.spawn(|| -> i32 {
+            v[len/2..].iter().sum::<i32>()
+        });
+        left_handle.join().expect("left thread join failed") + right_handle.join().expect("right thread join failed")
+    })
 }
 
 #[cfg(test)]

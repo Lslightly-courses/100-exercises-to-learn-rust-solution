@@ -7,23 +7,31 @@ pub mod store;
 
 #[derive(Clone)]
 // TODO: flesh out the client implementation.
-pub struct TicketStoreClient {}
+pub struct TicketStoreClient {
+    server_sender: Sender<Command>,
+}
 
 impl TicketStoreClient {
     // Feel free to panic on all errors, for simplicity.
     pub fn insert(&self, draft: TicketDraft) -> TicketId {
-        todo!()
+        let (resp_sender, resp_receiver) = std::sync::mpsc::channel();
+        self.server_sender.send(Command::Insert { draft, response_channel: resp_sender }).expect("client send error");
+        resp_receiver.recv().expect("client recv error")
     }
 
     pub fn get(&self, id: TicketId) -> Option<Ticket> {
-        todo!()
+        let (resp_sender, resp_receiver) = std::sync::mpsc::channel();
+        self.server_sender.send(Command::Get { id, response_channel: resp_sender }).expect("client get send error");
+        resp_receiver.recv().expect("client get recv error")
     }
 }
 
 pub fn launch() -> TicketStoreClient {
     let (sender, receiver) = std::sync::mpsc::channel();
     std::thread::spawn(move || server(receiver));
-    todo!()
+    TicketStoreClient {
+        server_sender: sender,
+    }
 }
 
 // No longer public! This becomes an internal detail of the library now.
