@@ -4,7 +4,25 @@ use tokio::net::TcpListener;
 //  Multiple connections (on the same listeners) should be processed concurrently.
 //  The received data should be echoed back to the client.
 pub async fn echoes(first: TcpListener, second: TcpListener) -> Result<(), anyhow::Error> {
-    todo!()
+    let mut handles = vec![];
+    for listerner in [first, second] {
+        handles.push(tokio::spawn(async move {
+                loop {
+                    let (mut stream, _) = listerner.accept().await?;
+                    tokio::spawn(async move {
+                        let (mut reader, mut writer) = stream.split();
+                        tokio::io::copy(&mut reader, &mut writer).await?;
+                        Ok::<(), anyhow::Error>(())
+                    });
+                }
+                #[allow(unreachable_code)]
+                Ok::<(), anyhow::Error>(())
+            }));
+    }
+    for handle in handles {
+        handle.await?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]

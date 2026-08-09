@@ -2,6 +2,7 @@
 //  accept connections on both of them concurrently, and always reply to clients by sending
 //  the `Display` representation of the `reply` argument as a response.
 use std::fmt::Display;
+use std::sync::Arc;
 use tokio::io::AsyncWriteExt;
 use tokio::net::TcpListener;
 
@@ -10,7 +11,25 @@ where
     // `T` cannot be cloned. How do you share it between the two server tasks?
     T: Display + Send + Sync + 'static,
 {
-    todo!()
+    let reply1 = Arc::new(reply);
+    let reply2 = reply1.clone();
+    tokio::spawn(async move {
+        forward_reply(first, reply1).await;
+    });
+    tokio::spawn(async move {
+        forward_reply(second, reply2).await;
+    });
+}
+
+async fn forward_reply<T>(listener: TcpListener, reply: Arc<T>)
+where 
+    T: Display + Send + Sync + 'static,
+{
+    loop {
+        let (mut stream, _) = listener.accept().await.unwrap();
+        stream.write(&format!("{}", reply.as_ref()).into_bytes()).await.unwrap();
+
+    }
 }
 
 #[cfg(test)]
