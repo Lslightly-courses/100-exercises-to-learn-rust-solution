@@ -39,6 +39,14 @@ impl TicketStore {
     }
 }
 
+impl IntoIterator for TicketStore {
+    type IntoIter = std::vec::IntoIter<Ticket>;
+    type Item = Ticket;
+    fn into_iter(self) -> Self::IntoIter {
+        self.tickets.into_iter()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

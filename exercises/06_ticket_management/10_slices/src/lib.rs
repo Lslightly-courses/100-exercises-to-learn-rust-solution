@@ -1,6 +1,10 @@
 // TODO: Define a function named `sum` that takes a reference to a slice of `u32` and returns the sum of all
 //  elements in the slice.
 
+fn sum(s: &[u32]) -> u32 {
+    s.iter().fold(0, |acc, x| acc + *x)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
