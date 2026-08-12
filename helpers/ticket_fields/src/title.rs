@@ -29,6 +29,12 @@ impl TryFrom<&str> for TicketTitle {
     }
 }
 
+impl AsRef<str> for TicketTitle {
+    fn as_ref(&self) -> &str {
+        &self.0
+    }
+}
+
 fn validate(title: &str) -> Result<(), TicketTitleError> {
     if title.is_empty() {
         Err(TicketTitleError::Empty)
@@ -68,5 +74,11 @@ mod tests {
     fn test_try_from_str() {
         let title = TicketTitle::try_from("A title").unwrap();
         assert_eq!(title.0, "A title");
+    }
+
+    #[test]
+    fn test_as_ref() {
+        let title = TicketTitle::try_from("A title").unwrap();
+        assert_eq!(title.as_ref(), "A title");
     }
 }

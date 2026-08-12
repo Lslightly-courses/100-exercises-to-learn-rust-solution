@@ -27,6 +27,12 @@ impl TryFrom<&str> for TicketDescription {
     }
 }
 
+impl AsRef<str> for TicketDescription {
+    fn as_ref(&self) -> &str {
+        &self.0
+    }
+}
+
 fn validate(description: &str) -> Result<(), TicketDescriptionError> {
     if description.is_empty() {
         Err(TicketDescriptionError::Empty)
@@ -69,5 +75,11 @@ mod tests {
     fn test_try_from_str() {
         let description = TicketDescription::try_from("A description").unwrap();
         assert_eq!(description.0, "A description");
+    }
+
+    #[test]
+    fn test_as_ref() {
+        let description = TicketDescription::try_from("A description").unwrap();
+        assert_eq!(description.as_ref(), "A description");
     }
 }
